@@ -114,6 +114,24 @@ export const asyncRoutes = [
 
     ]
   },
+  {
+    path: '/random-number',
+    name: 'random-number',
+    component: Layout,
+    redirect: '/random-number/index',
+    children: [
+      {
+        path: 'index',
+        name: 'random-number-index',
+        component: () => import('@/views/random-number'),
+        meta: {
+          role: ['edtior', 'admin'],
+          title: '随机数',
+          icon: 'el-icon-s-opportunity'
+        }
+      }
+    ]
+  },
   // 404 must be at the end
   { path: '*', redirect: '/404', hidden: true }
 ]
