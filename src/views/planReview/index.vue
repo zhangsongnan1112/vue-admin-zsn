@@ -1,5 +1,18 @@
 <template>
   <div class="plan-review-page">
+    <!-- 左侧侧边栏 -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <img src="./logo.png" class="logo-icon" />
+      </div>
+      <div class="sidebar-menu">
+        <div class="menu-item active">
+          <span class="menu-label">诊疗方案审核</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
     <!-- 顶部标签切换 -->
     <div class="page-tabs">
       <div
@@ -128,6 +141,7 @@
         </div>
       </div>
     </div>
+    </div>
 
     <!-- 方案审核详情弹框 -->
     <PlanReviewDetail
@@ -138,7 +152,7 @@
     />
 
     <!-- 添加药品弹窗 -->
-    <AddMedication v-model="showAddMed" @confirm="handleAddMedConfirm" />
+    <!-- <AddMedication v-model="showAddMed"  /> -->
     </div>
   </div>
 </template>
@@ -165,7 +179,6 @@ export default {
         isTimeout: '',
       },
       showDetail: false,
-      showAddMed: false,
       currentItem: {},
       pendingData: [
         {
@@ -381,21 +394,125 @@ export default {
     handleApprove(data) {
       console.log('审核通过，数据：', data)
     },
-    handleAddMedConfirm(drugs) {
-      console.log('已选药品:', drugs)
-    },
   },
 }
 </script>
 
 <style lang="scss" scoped>
 .plan-review-page {
+  display: flex;
   min-height: 100vh;
   background: #f5f5f5;
 }
 
+.sidebar {
+  width: 168PX;
+  flex-shrink: 0;
+  background: #001529;
+  display: flex;
+  flex-direction: column;
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8PX;
+    padding: 20PX 16PX;
+
+    .logo-icon {
+      width: 132PX;
+      border-radius: 8PX;
+      object-fit: contain;
+    }
+
+    .logo-text {
+      font-size: 16PX;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 1PX;
+    }
+  }
+
+  .sidebar-menu {
+    padding: 12PX 8PX;
+    padding-right: 0;
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10PX;
+      padding: 10PX 12PX;
+      border-radius: 6PX 0 0 6PX;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      .menu-icon {
+        font-size: 14PX;
+      }
+
+      .menu-label {
+        font-size: 13PX;
+        color: rgba(255, 255, 255, 0.6);
+        transition: color 0.2s;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.04);
+
+        .menu-label {
+          color: rgba(255, 255, 255, 0.85);
+        }
+      }
+
+      &.active {
+        position: relative;
+        background: #fff;
+
+        .menu-label {
+          color: #333;
+          font-weight: 500;
+        }
+
+        /* 右侧小三角 */
+        &::after {
+          content: "";
+          position: absolute;
+          right: 0PX;
+          top: 6px;
+          -webkit-transform: translateY(-50%);
+          transform: translateY(-50%);
+          width: 0;
+          height: 0;
+          border-top: 8PX solid rgba(0, 0, 0, 0);
+          border-bottom: 8PX solid rgba(0, 0, 0, 0);
+          border-right: 38PX solid #fff;
+          border-radius: 1px;
+        }
+         &::before {
+          content: "";
+          position: absolute;
+          right: 0PX;
+          top: 32px;
+          -webkit-transform: translateY(-50%);
+          transform: translateY(-50%);
+          width: 0;
+          height: 0;
+          border-top: 10PX solid rgba(0, 0, 0, 0);
+          border-bottom: 10PX solid rgba(0, 0, 0, 0);
+          border-right: 38PX solid #fff;
+
+        }
+      }
+    }
+  }
+}
+
+.main-content {
+  flex: 1;
+  overflow-x: auto;
+}
+
 .page-content {
-  padding: 16PX 24PX 24PX;
+  padding: 20px;
 }
 
 .page-tabs {

@@ -1,788 +1,828 @@
 <template>
-  <transition name="fade">
-    <div v-if="visible" class="modal-overlay" @click.self="closeOnOverlay">
-      <transition name="slide-up">
-        <div v-if="visible" class="modal-container">
-          <!-- 弹框标题 -->
-          <div class="modal-header">
-            <span class="modal-title">诊疗方案详情</span>
-            <span class="modal-close" @click="close">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M12 4L4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-            </span>
-          </div>
+    <transition name="plan-modal-fade">
+        <div v-if="visible" class="plan-detail-mask" role="dialog" aria-modal="true" aria-label="诊疗方案详情">
+            <section class="plan-detail-dialog">
+                <header class="dialog-header">
+                    <h2>诊疗方案详情</h2>
+                    <button type="button" class="close-button" aria-label="关闭" @click="close">
+                        ×
+                    </button>
+                </header>
 
-          <!-- 弹框内容 -->
-          <div class="modal-body">
-            <!-- 患者信息 -->
-            <div class="section">
-              <div class="section-title">患者信息</div>
-              <div class="info-grid">
-                <div class="info-item">
-                  <span class="info-label">姓名</span>
-                  <span class="info-value">{{ patientInfo.name }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">性别</span>
-                  <span class="info-value">{{ patientInfo.gender }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">年龄</span>
-                  <span class="info-value">{{ patientInfo.age }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">手机号</span>
-                  <span class="info-value">{{ patientInfo.phone }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">申请编号</span>
-                  <span class="info-value">{{ patientInfo.applyNo }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">提交时间</span>
-                  <span class="info-value">{{ patientInfo.submitTime }}</span>
-                </div>
-              </div>
-            </div>
+                <main class="dialog-body">
+                    <section class="info-section">
+                        <h3 class="section-bar">患者信息</h3>
+                        <dl class="patient-grid">
+                            <div>
+                                <dt>姓名：</dt>
+                                <dd>{{ form.patient.name }}</dd>
+                            </div>
+                            <div>
+                                <dt>性别：</dt>
+                                <dd>{{ form.patient.gender }}</dd>
+                            </div>
+                            <div>
+                                <dt>年龄：</dt>
+                                <dd>{{ form.patient.age }}</dd>
+                            </div>
+                            <div>
+                                <dt>手机号：</dt>
+                                <dd>{{ form.patient.phone }}</dd>
+                            </div>
+                            <div>
+                                <dt>申请编号：</dt>
+                                <dd>{{ form.patient.applyNo }}</dd>
+                            </div>
+                            <div>
+                                <dt>提交时间：</dt>
+                                <dd>{{ form.patient.submitTime }}</dd>
+                            </div>
+                        </dl>
+                    </section>
 
-            <!-- 病史摘要 -->
-            <div class="section">
-              <div class="section-title">病史摘要</div>
-              <div class="info-grid">
-                <div class="info-item">
-                  <span class="info-label">过敏史</span>
-                  <span class="info-value">{{ medicalHistory.allergy }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">既往史</span>
-                  <span class="info-value">{{ medicalHistory.previous }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">特殊时期</span>
-                  <span class="info-value">{{ medicalHistory.specialPeriod }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">肝肾功能</span>
-                  <span class="info-value">{{ medicalHistory.liverKidney }}</span>
-                </div>
-                <div class="info-item info-item-full">
-                  <span class="info-label">病情描述</span>
-                  <span class="info-value">{{ medicalHistory.description }}</span>
-                </div>
-              </div>
-            </div>
+                    <section class="info-section">
+                        <h3 class="section-bar">病史摘要</h3>
+                        <dl class="history-grid">
+                            <div>
+                                <dt>过敏史：</dt>
+                                <dd>{{ form.medicalHistory.allergy }}</dd>
+                            </div>
+                            <div>
+                                <dt>既往史：</dt>
+                                <dd>{{ form.medicalHistory.previous }}</dd>
+                            </div>
+                            <div>
+                                <dt>特殊时期：</dt>
+                                <dd>{{ form.medicalHistory.specialPeriod }}</dd>
+                            </div>
+                            <div>
+                                <dt>肝肾功能：</dt>
+                                <dd>{{ form.medicalHistory.liverKidney }}</dd>
+                            </div>
+                            <div class="history-description">
+                                <dt>病情描述：</dt>
+                                <dd>{{ form.medicalHistory.description }}</dd>
+                            </div>
+                        </dl>
+                    </section>
 
-            <!-- 诊疗方案 -->
-            <div class="section">
-              <div class="section-title">诊疗方案</div>
-              <div class="readonly-block">
-                {{ treatmentPlan.content }}
-              </div>
-            </div>
+                    <section class="plan-section">
+                        <h3 class="section-bar">诊疗方案</h3>
 
-            <!-- 诊断结论 -->
-            <div class="section">
-              <div class="section-title">诊断结论</div>
-              <div class="readonly-block diagnosis-block">
-                {{ diagnosis.conclusion }}
-              </div>
-            </div>
+                        <label class="field-block">
+                            <span>诊断结论</span>
+                            <textarea v-model="form.diagnosis" class="text-control diagnosis-control"
+                                rows="1"></textarea>
+                        </label>
 
-            <!-- 病情程度 -->
-            <div class="section">
-              <div class="section-title">病情程度</div>
-              <div class="readonly-block">
-                {{ severity.content }}
-              </div>
-            </div>
+                        <label class="field-block">
+                            <span>病情程度</span>
+                            <textarea v-model="form.severity" class="text-control" rows="2"></textarea>
+                        </label>
 
-            <!-- 建议用药 -->
-            <div class="section">
-              <div class="section-title">
-                建议用药
-                <span class="drug-count">（共{{ drugList.length }}条）</span>
-              </div>
+                        <div class="drug-heading">建议用药</div>
+                        <article v-for="(drug, index) in form.drugs" :key="drug.id" class="drug-card">
+                            <div class="drug-title-row">
+                                <div class="drug-title-fields">
+                                    <span v-if="drug.prescription" class="prescription-tag">
+                                        处方药
+                                    </span>
+                                    <input v-model="drug.name" class="plain-input drug-name" aria-label="药品名称" />
+                                    <input v-model="drug.specification" class="plain-input drug-specification"
+                                        aria-label="药品规格" />
+                                </div>
+                                <button v-if="form.drugs.length > 1" type="button" class="delete-drug"
+                                    @click="removeDrug(index)">
+                                    删除
+                                </button>
+                            </div>
 
-              <div
-                v-for="(drug, index) in drugList"
-                :key="index"
-                class="drug-item"
-              >
-                <div class="drug-item-header">
-                  <div class="drug-item-left">
-                    <span
-                      v-if="drug.type"
-                      :class="['drug-type-tag', `tag-${drug.type}`]"
-                    >{{ drug.type === 'western' ? '西药' : '中成药' }}</span>
-                    <span class="drug-item-title">{{ drug.name }}</span>
-                    <span class="drug-spec">{{ drug.spec }}</span>
-                  </div>
-                  <span
-                    v-if="drugList.length > 1"
-                    class="drug-item-delete"
-                    @click="removeDrug(index)"
-                  >删除</span>
-                </div>
-                <div class="drug-fields">
-                  <!-- 用药方案 -->
-                  <div class="field-row">
-                    <label class="field-label">用药方案</label>
-                    <div class="select-wrapper">
-                      <select v-model="drug.scheme" class="field-select">
-                        <option
-                          v-for="opt in schemeOptions"
-                          :key="opt.value"
-                          :value="opt.value"
-                        >{{ opt.text }}</option>
-                      </select>
-                      <span class="select-arrow">
-                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#999" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                  <!-- 药品单位 -->
-                  <div class="field-row">
-                    <label class="field-label">药品单位</label>
-                    <div class="select-wrapper">
-                      <select v-model="drug.unit" class="field-select">
-                        <option
-                          v-for="opt in unitOptions"
-                          :key="opt.value"
-                          :value="opt.value"
-                        >{{ opt.text }}</option>
-                      </select>
-                      <span class="select-arrow">
-                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#999" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                  <!-- 单次用量 -->
-                  <div class="field-row">
-                    <label class="field-label">单次用量</label>
-                    <input
-                      v-model="drug.dosage"
-                      type="number"
-                      class="field-input dosage-input"
-                      placeholder="请输入"
-                    />
-                    <span class="dosage-unit">{{ drug.unit }}</span>
-                  </div>
-                  <!-- 用药频率 -->
-                  <div class="field-row">
-                    <label class="field-label">用药频率</label>
-                    <div class="select-wrapper">
-                      <select v-model="drug.frequency" class="field-select">
-                        <option
-                          v-for="opt in frequencyOptions"
-                          :key="opt.value"
-                          :value="opt.value"
-                        >{{ opt.text }}</option>
-                      </select>
-                      <span class="select-arrow">
-                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="#999" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                            <div class="drug-grid">
+                                <label>
+                                    <span>用药方法：</span>
+                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'method')">
+                                        <span class="custom-select-text">{{ drug.method || '请选择' }}</span>
+                                        <i class="custom-select-arrow"></i>
+                                        <div v-show="isDropdownOpen(index, 'method')" class="custom-select-dropdown">
+                                            <div v-for="item in methodOptions" :key="item"
+                                                class="custom-select-option"
+                                                :class="{ selected: drug.method === item }"
+                                                @click.stop="selectOption(drug, 'method', item)">
+                                                {{ item }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label>
+                                    <span>单次用量：</span>
+                                    <input v-model="drug.dosage" class="input-control" />
+                                </label>
+                                <label>
+                                    <span>药品单位：</span>
+                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'unit')">
+                                        <span class="custom-select-text">{{ drug.unit || '请选择' }}</span>
+                                        <i class="custom-select-arrow"></i>
+                                        <div v-show="isDropdownOpen(index, 'unit')" class="custom-select-dropdown">
+                                            <div v-for="item in unitOptions" :key="item"
+                                                class="custom-select-option"
+                                                :class="{ selected: drug.unit === item }"
+                                                @click.stop="selectOption(drug, 'unit', item)">
+                                                {{ item }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label>
+                                    <span>用药频率：</span>
+                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'frequency')">
+                                        <span class="custom-select-text">{{ drug.frequency || '请选择' }}</span>
+                                        <i class="custom-select-arrow"></i>
+                                        <div v-show="isDropdownOpen(index, 'frequency')" class="custom-select-dropdown">
+                                            <div v-for="item in frequencyOptions" :key="item"
+                                                class="custom-select-option"
+                                                :class="{ selected: drug.frequency === item }"
+                                                @click.stop="selectOption(drug, 'frequency', item)">
+                                                {{ item }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </article>
 
-              <!-- 添加药品按钮 -->
-              <div class="add-drug-btn" @click="addDrug">
-                <span class="add-icon">+</span>
-                <span>添加药品</span>
-              </div>
-            </div>
+                        <button type="button" class="add-drug" @click="addDrug">
+                            <span>+</span>
+                            添加药品
+                        </button>
 
-            <!-- 辅助检查 -->
-            <div class="section">
-              <div class="section-title">辅助检查</div>
-              <div class="readonly-block">
-                {{ auxiliaryExamination.content }}
-              </div>
-            </div>
+                        <label class="field-block">
+                            <span>辅助检查</span>
+                            <textarea v-model="form.auxiliaryExamination" class="text-control" rows="2"></textarea>
+                        </label>
 
-            <!-- 健康指导 -->
-            <div class="section">
-              <div class="section-title">健康指导</div>
-              <div class="readonly-block">
-                {{ healthGuidance.content }}
-              </div>
-            </div>
+                        <label class="field-block">
+                            <span>健康指导</span>
+                            <textarea v-model="form.healthGuidance" class="text-control" rows="3"></textarea>
+                        </label>
 
-            <!-- 就诊指针 -->
-            <div class="section">
-              <div class="section-title">就诊指针</div>
-              <div class="readonly-block">
-                {{ visitIndication.content }}
-              </div>
-            </div>
-          </div>
+                        <label class="field-block">
+                            <span>就诊指征</span>
+                            <textarea v-model="form.visitIndication" class="text-control" rows="2"></textarea>
+                        </label>
+                    </section>
 
-          <!-- 底部按钮 -->
-          <div class="modal-footer">
-            <button class="btn btn-cancel" @click="handleCancel">暂不处理</button>
-            <button class="btn btn-confirm" @click="handleApprove">审核通过</button>
-          </div>
+
+                </main>
+
+                <footer class="dialog-footer">
+                    <button type="button" class="secondary-button" @click="cancel">
+                        暂不处理
+                    </button>
+                    <button type="button" class="primary-button" @click="approve">
+                        审核通过
+                    </button>
+                </footer>
+            </section>
         </div>
-      </transition>
-    </div>
-  </transition>
+    </transition>
 </template>
 
 <script>
 export default {
-  name: 'PlanReviewDetail',
-  model: {
-    prop: 'show',
-    event: 'change',
-  },
-  props: {
-    show: {
-      type: Boolean,
-      default: false,
+    name: 'PlanReviewDetailPc',
+    model: {
+        prop: 'show',
+        event: 'change',
     },
-    data: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
-  data() {
-    return {
-      patientInfo: {
-        name: '宋文华',
-        gender: '女',
-        age: '39岁',
-        phone: '158****0001',
-        applyNo: 'SH2026072300000024',
-        submitTime: '2026-07-28 08:35',
-      },
-      medicalHistory: {
-        allergy: '无',
-        previous: '无',
-        specialPeriod: '无',
-        liverKidney: '无',
-        description:
-          '经期阵发性下腹痛1~2天可忍受',
-      },
-      treatmentPlan: {
-        content:
-          '1. 药物缓解疼痛：非甾体抗炎药（如布洛芬、萘普生）经期前1~2天开始服用，持续至经后2~3天；\n2. 热敷理疗：下腹部热敷促进盆腔血液循环，每次15~20分钟，每日2~3次；\n3. 生活调理：避免生冷辛辣食物，注意保暖，适度运动，保持规律作息；\n4. 心理疏导：减轻精神压力，必要时进行心理咨询。',
-      },
-      diagnosis: {
-        conclusion: '考虑经原发性痛经，经期阵发性下腹痛1~2天可忍受，B超未见异常',
-      },
-      severity: {
-        content:
-          '轻度—经期下腹痛1~2天、可忍受、B超正常、无器质性病变证据，若持续不重视或逐渐加重，可能影响生活质量，也需警惕继发性痛经的可能。',
-      },
-      auxiliaryExamination: {
-        content:
-          '妇科B超已做且正常，暂无需额外检查。\n\n若疼痛加重或出现新症状，建议复查妇科B超并完善CA125等肿瘤标志物检查。',
-      },
-      healthGuidance: {
-        content:
-          '经期注意腹部保暖，避免生冷饮食和剧烈运动；疼痛时可局部热敷缓解；保持规律作息和适度运动；若痛经逐渐加重或持续时间延长，需及时就诊排查器质性病变原因。',
-      },
-      visitIndication: {
-        content:
-          '若疼痛程度加重影响日常生活、疼痛持续时间超过3天、经量明显增多，或出现非经期下腹痛，建议线下妇科门诊就诊进一步评估。',
-      },
-      drugList: [
-        {
-          type: 'western',
-          name: '甲硝锉片',
-          spec: '0.2g*12s*2板',
-          scheme: '口服',
-          unit: '片',
-          dosage: '1',
-          frequency: '3次/天',
+    props: {
+        show: {
+            type: Boolean,
+            default: false,
         },
-        {
-          type: '',
-          name: '布洛芬缓释胶囊',
-          spec: '0.3g*10s*2板',
-          scheme: '口服',
-          unit: '粒',
-          dosage: '1',
-          frequency: '2次/天',
+        data: {
+            type: Object,
+            default: () => ({}),
         },
-      ],
-      schemeOptions: [
-        { text: '口服', value: '口服' },
-        { text: '静脉注射', value: '静脉注射' },
-        { text: '肌肉注射', value: '肌肉注射' },
-        { text: '外用', value: '外用' },
-        { text: '吸入', value: '吸入' },
-        { text: '含服', value: '含服' },
-      ],
-      unitOptions: [
-        { text: '片', value: '片' },
-        { text: '粒', value: '粒' },
-        { text: '支', value: '支' },
-        { text: '盒', value: '盒' },
-        { text: '袋', value: '袋' },
-        { text: '瓶', value: '瓶' },
-        { text: 'mg', value: 'mg' },
-        { text: 'ml', value: 'ml' },
-      ],
-      frequencyOptions: [
-        { text: '每日一次', value: '每日一次' },
-        { text: '每日两次', value: '每日两次' },
-        { text: '每日三次', value: '每日三次' },
-        { text: '隔日一次', value: '隔日一次' },
-        { text: '每周一次', value: '每周一次' },
-        { text: '必要时', value: '必要时' },
-        { text: '睡前', value: '睡前' },
-      ],
-    }
-  },
-  computed: {
-    visible: {
-      get() {
-        return this.show
-      },
-      set(val) {
-        this.$emit('change', val)
-      },
     },
-  },
-  methods: {
-    close() {
-      this.visible = false
+    data() {
+        return {
+            form: this.createForm(this.data),
+            openDropdown: null,
+            methodOptions: ['口服', '外用', '静脉注射', '肌肉注射', '吸入', '含服'],
+            unitOptions: ['片', '粒', '克', '毫克', '支', '盒', '袋', '瓶', '毫升'],
+            frequencyOptions: ['1次/天', '2次/天', '3次/天', '隔日一次', '必要时', '睡前'],
+        }
     },
-    closeOnOverlay() {
-      this.visible = false
+    computed: {
+        visible: {
+            get() {
+                return this.show
+            },
+            set(value) {
+                this.$emit('change', value)
+            },
+        },
     },
-    addDrug() {
-      this.drugList.push({
-        type: '',
-        name: '新药品',
-        spec: '',
-        scheme: '口服',
-        unit: '片',
-        dosage: '',
-        frequency: '每日一次',
-      })
+    watch: {
+        show(value) {
+            if (value) {
+                this.form = this.createForm(this.data)
+            }
+        },
+        data: {
+            deep: true,
+            handler(value) {
+                if (this.show) {
+                    this.form = this.createForm(value)
+                }
+            },
+        },
     },
-    removeDrug(index) {
-      this.drugList.splice(index, 1)
+    methods: {
+        clone(value) {
+            return JSON.parse(JSON.stringify(value))
+        },
+        toggleDropdown(index, field) {
+            const key = index + '_' + field
+            this.openDropdown = this.openDropdown === key ? null : key
+        },
+        isDropdownOpen(index, field) {
+            return this.openDropdown === index + '_' + field
+        },
+        selectOption(drug, field, value) {
+            drug[field] = value
+            this.openDropdown = null
+        },
+        handleClickOutside(e) {
+            if (this.openDropdown && !e.target.closest('.custom-select')) {
+                this.openDropdown = null
+            }
+        },
+        defaultForm() {
+            return {
+                patient: {
+                    name: '宋文华',
+                    gender: '女',
+                    age: '39岁',
+                    phone: '158****0001',
+                    applyNo: 'SH2026072300000024',
+                    submitTime: '2026-07-28 08:35',
+                },
+                medicalHistory: {
+                    allergy: '无',
+                    previous: '无',
+                    specialPeriod: '无',
+                    liverKidney: '无',
+                    description: '经期阵发性下腹痛1-2天可忍受',
+                },
+                diagnosis: '考虑轻度原发性痛经，经期阵发性下腹痛1-2天可忍受，B超未见异常',
+                severity:
+                    '轻度—经期下腹阵痛1-2天，可忍受，B超正常，无器质性病变证据。若持续不重视或逐渐加重，可能影响生活质量，也需警惕继发性痛经的可能。',
+                drugs: [
+                    {
+                        id: 1,
+                        prescription: true,
+                        name: '甲硝锉片',
+                        specification: '0.2G*12S*2板',
+                        method: '口服',
+                        dosage: '1片',
+                        unit: '片',
+                        frequency: '3次/天',
+                    },
+                    {
+                        id: 2,
+                        prescription: false,
+                        name: '布洛芬缓释胶囊',
+                        specification: '0.3G*10S*2板',
+                        method: '口服',
+                        dosage: '1粒',
+                        unit: '粒',
+                        frequency: '2次/天',
+                    },
+                ],
+                auxiliaryExamination:
+                    '妇科B超已做且正常，暂无需额外检查。若疼痛加重或出现新症状，建议复查妇科B超并完善相关检查。',
+                healthGuidance: '经期注意腹部保暖，避免生冷饮食和剧烈运动；疼痛时可局部热敷缓解；保持规律作息和适度运动。',
+                visitIndication: '若痛经程度加重影响日常生活、疼痛持续时间超过3天，或出现非经期下腹痛，建议线下妇科门诊就诊。',
+            }
+        },
+        createForm(source = {}) {
+            const defaults = this.defaultForm()
+            const input = this.clone(source || {})
+            return {
+                ...defaults,
+                ...input,
+                patient: {
+                    ...defaults.patient,
+                    ...(input.patient || input.patientInfo || {}),
+                },
+                medicalHistory: {
+                    ...defaults.medicalHistory,
+                    ...(input.medicalHistory || {}),
+                },
+                drugs: this.clone(input.drugs || input.drugList || defaults.drugs),
+            }
+        },
+        addDrug() {
+            this.form.drugs.push({
+                id: Date.now(),
+                prescription: false,
+                name: '',
+                specification: '',
+                method: '',
+                dosage: '',
+                unit: '',
+                frequency: '',
+            })
+        },
+        removeDrug(index) {
+            if (this.form.drugs.length > 1) {
+                this.form.drugs.splice(index, 1)
+            }
+        },
+        close() {
+            this.visible = false
+            this.$emit('close')
+        },
+        cancel() {
+            this.$emit('cancel')
+            this.visible = false
+        },
+        approve() {
+            this.$emit('approve', this.clone(this.form))
+            this.visible = false
+        },
     },
-    handleCancel() {
-      this.$emit('cancel')
-      this.visible = false
+    mounted() {
+        document.addEventListener('click', this.handleClickOutside)
     },
-    handleApprove() {
-      this.$emit('approve', {
-        patientInfo: this.patientInfo,
-        drugList: this.drugList,
-      })
-      this.visible = false
+    beforeDestroy() {
+        document.removeEventListener('click', this.handleClickOutside)
     },
-  },
 }
 </script>
 
+<!-- prettier-ignore -->
 <style lang="scss" scoped>
-/* PX 大写绕过 postcss-pxtorem 转换，确保 PC 端尺寸不被缩小 */
-$primary: #00b96b;
-$primary-bg: #e8f7f0;
-$border-color: #e8e8e8;
-$text-main: #333;
-$text-sub: #666;
-$text-light: #999;
+/* 大写 PX 可绕过项目的 pxtorem，确保桌面端尺寸与 Figma 一致。 */
+$primary: #02b955;
+$text-main: #343552;
+$text-strong: #111334;
+$text-muted: #666883;
+$line: #eef0f5;
+$control-line: #ECEEF5;
+$control-bg: #fafbfc;
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
-
-.modal-container {
-  width: 984PX;
-  max-height: 85vh;
-  background: #fff;
-  border-radius: 8PX;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 8PX 32PX rgba(0, 0, 0, 0.16);
-}
-
-.modal-header {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16PX 24PX;
-  border-bottom: 1PX solid $border-color;
-  position: relative;
-
-  .modal-title {
-    font-size: 16PX;
-    font-weight: 600;
-    color: $text-main;
-  }
-
-  .modal-close {
-    position: absolute;
-    right: 16PX;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 28PX;
-    height: 28PX;
+.plan-detail-mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4PX;
-    cursor: pointer;
-    color: $text-light;
-    transition: all 0.2s;
-
-    &:hover {
-      background: #f5f5f5;
-      color: $text-main;
-    }
-  }
+    box-sizing: border-box;
+    padding: 30PX;
+    background: rgba(0, 0, 0, 0.5);
 }
 
-.modal-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 24PX 24PX;
-}
-
-.section {
-  margin-top: 20PX;
-
-  &:first-child {
-    margin-top: 0;
-  }
-}
-
-.section-title {
-  font-size: 14PX;
-  font-weight: 600;
-  color: $text-main;
-  padding-left: 8PX;
-  border-left: 3PX solid $primary;
-  margin-bottom: 12PX;
-  line-height: 1;
-
-  .drug-count {
-    font-size: 12PX;
-    font-weight: 400;
-    color: $text-light;
-  }
-}
-
-// 信息网格
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10PX 24PX;
-
-  .info-item {
+.plan-detail-dialog {
     display: flex;
-    align-items: baseline;
-
-    .info-label {
-      flex-shrink: 0;
-      color: $text-light;
-      font-size: 13PX;
-      width: 60PX;
-
-      &::after {
-        content: '：';
-      }
-    }
-
-    .info-value {
-      color: $text-main;
-      font-size: 13PX;
-      flex: 1;
-      word-break: break-all;
-    }
-
-    &.info-item-full {
-      grid-column: 1 / -1;
-
-      .info-value {
-        line-height: 1.6;
-      }
-    }
-  }
-}
-
-// 只读块
-.readonly-block {
-  background: #fafafa;
-  border: 1PX solid $border-color;
-  border-radius: 4PX;
-  padding: 12PX 16PX;
-  font-size: 13PX;
-  color: $text-main;
-  line-height: 1.8;
-  white-space: pre-wrap;
-
-  &.diagnosis-block {
-    background: $primary-bg;
-    border-color: #b7e8d3;
-    color: #1a7a4f;
-    font-weight: 500;
-  }
-}
-
-// 药品项
-.drug-item {
-  border: 1PX solid $border-color;
-  border-radius: 6PX;
-  margin-bottom: 10PX;
-  overflow: hidden;
-
-  .drug-item-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10PX 16PX;
-    background: #fafafa;
-    border-bottom: 1PX solid #f0f0f0;
-
-    .drug-item-left {
-      display: flex;
-      align-items: center;
-      gap: 8PX;
-    }
-
-    .drug-type-tag {
-      flex-shrink: 0;
-      font-size: 12PX;
-      padding: 1PX 6PX;
-      border-radius: 2PX;
-      line-height: 1.4;
-
-      &.tag-western {
-        background: #fff1f0;
-        color: #e74c3c;
-        border: 1PX solid #ffccc7;
-      }
-
-      &.tag-chinese {
-        background: $primary-bg;
-        color: $primary;
-        border: 1PX solid #b7e8d3;
-      }
-    }
-
-    .drug-item-title {
-      font-size: 13PX;
-      font-weight: 600;
-      color: $text-main;
-    }
-
-    .drug-spec {
-      font-size: 12PX;
-      color: $text-light;
-    }
-
-    .drug-item-delete {
-      font-size: 12PX;
-      color: #e74c3c;
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
-  }
-
-  .drug-fields {
-    padding: 12PX 16PX;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8PX 24PX;
-
-    .field-row {
-      display: flex;
-      align-items: center;
-
-      .field-label {
-        flex-shrink: 0;
-        width: 64PX;
-        font-size: 13PX;
-        color: $text-sub;
-
-        &::after {
-          content: '：';
-        }
-      }
-
-      .select-wrapper {
-        flex: 1;
-        position: relative;
-
-        .field-select {
-          width: 100%;
-          height: 30PX;
-          padding: 0 28PX 0 8PX;
-          border: 1PX solid #d9d9d9;
-          border-radius: 4PX;
-          font-size: 13PX;
-          color: $text-main;
-          background: #fff;
-          outline: none;
-          cursor: pointer;
-          appearance: none;
-          -webkit-appearance: none;
-          -moz-appearance: none;
-
-          &:focus {
-            border-color: $primary;
-            box-shadow: 0 0 0 2PX rgba(0, 185, 107, 0.1);
-          }
-        }
-
-        .select-arrow {
-          position: absolute;
-          right: 8PX;
-          top: 50%;
-          transform: translateY(-50%);
-          pointer-events: none;
-          display: flex;
-          align-items: center;
-        }
-      }
-
-      .field-input {
-        flex: 1;
-        height: 30PX;
-        padding: 0 8PX;
-        border: 1PX solid #d9d9d9;
-        border-radius: 4PX;
-        font-size: 13PX;
-        color: $text-main;
-        outline: none;
-
-        &:focus {
-          border-color: $primary;
-          box-shadow: 0 0 0 2PX rgba(0, 185, 107, 0.1);
-        }
-
-        &::placeholder {
-          color: #bfbfbf;
-        }
-
-        &.dosage-input {
-          width: 60PX;
-          flex: none;
-        }
-      }
-
-      .dosage-unit {
-        margin-left: 6PX;
-        font-size: 13PX;
-        color: $text-sub;
-      }
-    }
-  }
-}
-
-// 添加药品按钮
-.add-drug-btn {
-  height: 36PX;
-  line-height: 36PX;
-  text-align: center;
-  font-size: 13PX;
-  color: $primary;
-  background: $primary-bg;
-  border: 1PX dashed $primary;
-  border-radius: 4PX;
-  cursor: pointer;
-  margin-top: 4PX;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4PX;
-
-  .add-icon {
-    font-size: 16PX;
-    line-height: 1;
-  }
-
-  &:hover {
-    background: #d5f0e3;
-  }
-}
-
-.modal-footer {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12PX;
-  padding: 16PX 24PX;
-  border-top: 1PX solid $border-color;
-  background: #fff;
-
-  .btn {
-    height: 36PX;
-    padding: 0 28PX;
-    font-size: 14PX;
-    border-radius: 4PX;
-    cursor: pointer;
-    border: 1PX solid transparent;
-    transition: all 0.2s;
-  }
-
-  .btn-cancel {
+    flex-direction: column;
+    width: 984PX;
+    height: 1301PX;
+    max-height: calc(100vh - 60PX);
+    overflow: hidden;
+    border-radius: 12PX;
     background: #fff;
-    color: $text-sub;
-    border-color: #d9d9d9;
+    color: $text-main;
+    font: 14PX/1.5 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.dialog-header {
+    display: flex;
+    flex: 0 0 64PX;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: 64PX;
+    padding: 0 20PX;
+}
+
+.dialog-header h2 {
+    margin: 0;
+    color: #424345;
+    font-size: 18PX;
+    font-weight: 500;
+    line-height: 18PX;
+}
+
+.close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28PX;
+    height: 28PX;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #a1a3a9;
+    font: 24PX/28PX Arial, sans-serif;
+    cursor: pointer;
+}
+
+.dialog-body {
+    flex: 1;
+    box-sizing: border-box;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 32PX 20PX;
+}
+
+.info-section {
+    margin-bottom: 12PX;
+    border: 1PX solid $line;
+    border-radius: 6PX 6PX 0 0;
+}
+
+.section-bar {
+    box-sizing: border-box;
+    height: 36PX;
+    margin: 0;
+    padding: 0 16PX;
+    border-bottom: 1PX solid $line;
+    background: #f7fbff;
+    color: $text-main;
+    font-size: 14PX;
+    font-weight: 500;
+    line-height: 36PX;
+}
+
+.patient-grid,
+.history-grid {
+    display: grid;
+    margin: 0;
+    padding: 14PX 16PX;
+    row-gap: 14PX;
+}
+
+.patient-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.history-grid {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.patient-grid>div,
+.history-grid>div {
+    display: flex;
+    min-width: 0;
+}
+
+.history-grid .history-description {
+    grid-column: 1 / -1;
+}
+
+dt {
+    flex: 0 0 auto;
+    font-weight: 400;
+}
+
+dd {
+    min-width: 0;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.plan-section {
+    padding-bottom: 20PX;
+    border: 1PX solid $line;
+    border-radius: 6PX 6PX 0 0;
+}
+
+.field-block {
+    display: block;
+    margin: 14PX 16PX 0;
+}
+
+.field-block>span,
+.drug-heading {
+    display: block;
+    margin-bottom: 9PX;
+    color: $text-main;
+    font-weight: 500;
+}
+
+.text-control,
+.input-control {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1PX solid $control-line;
+    outline: none;
+    background: $control-bg;
+    color: $text-main;
+}
+
+.text-control {
+    min-height: 38PX;
+    padding: 8PX 10PX;
+    resize: none;
+    font: inherit;
+    line-height: 20PX;
+    background: #F9FBFF;
+    border-radius: 4PX;
+    border: none;
+}
+
+.diagnosis-control {
+    color: $primary;
+    font-weight: 500;
+    background: #F1FDF6;
+    border-radius: 4PX;
+    font-family: PingFangSC-Medium;
+    font-weight: 500;
+    font-size: 14PX;
+    color: #02B955;
+}
+
+.drug-heading {
+    margin: 14PX 16PX 9PX;
+}
+
+.drug-card {
+    box-sizing: border-box;
+    margin: 0 16PX 14PX;
+    padding: 14PX 16PX 16PX;
+    border: 1PX solid $control-line;
+    background: #fff;
+    border-radius: 8PX;
+}
+
+.drug-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 16PX;
+    margin-bottom: 14PX;
+}
+
+.drug-title-fields {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.prescription-tag {
+    display: inline-block;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    height: 16PX;
+    margin-right: 6PX;
+    padding: 2PX 5PX;
+    color: #fff;
+    font-size: 10PX;
+    font-weight: 400;
+    line-height: 12PX;
+    background: #F93A4A;
+    border-radius: 2PX;
+}
+
+.plain-input {
+    box-sizing: border-box;
+    height: 24PX;
+    border: 1PX solid transparent;
+    outline: none;
+    background: transparent;
+    color: $text-strong;
+    font: inherit;
+}
+
+.drug-name {
+    width: 160PX;
+    font-weight: 500;
+}
+
+.drug-specification {
+    width: 180PX;
+    color: $text-muted;
+    font-size: 12PX;
+}
+
+.delete-drug {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: #ff4d5a;
+    font: inherit;
+    cursor: pointer;
+}
+
+.drug-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14PX 20PX;
+}
+
+.drug-grid label {
+    display: grid;
+    grid-template-columns: 74PX minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    color: $text-strong;
+    font-weight: 500;
+}
+
+.input-control {
+    height: 32PX;
+    padding: 0 12PX;
+    font: 12PX/32PX 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    border: none;
+    background: #F7F8FA;
+    border-radius: 4PX;
+}
+
+.custom-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 32PX;
+    padding: 0 28PX 0 12PX;
+    background: #F7F8FA;
+    border-radius: 4PX;
+    cursor: pointer;
+    user-select: none;
+}
+
+.custom-select-text {
+    flex: 1;
+    font-size: 12PX;
+    line-height: 32PX;
+    color: #333;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-text:empty::before {
+    content: '请选择';
+    color: #bbb;
+}
+
+.custom-select-arrow {
+    position: absolute;
+    right: 10PX;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border-left: 5PX solid transparent;
+    border-right: 5PX solid transparent;
+    border-top: 6PX solid #999;
+    transform: translateY(-50%);
+    transition: transform 0.2s;
+}
+
+.custom-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    margin-top: 4PX;
+    max-height: 160PX;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 6PX;
+    box-shadow: 0 4PX 16PX rgba(0, 0, 0, 0.12);
+}
+
+.custom-select-option {
+    padding: 10PX 12PX;
+    font-size: 13PX;
+    color: #333;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.15s;
 
     &:hover {
-      color: $primary;
-      border-color: $primary;
+        background: #edfff5;
     }
-  }
 
-  .btn-confirm {
+    &:active {
+        background: #d6f7e4;
+    }
+
+    &.selected {
+        color: #02B955;
+        font-weight: 500;
+        background: #f6fef9;
+    }
+}
+
+.text-control:focus,
+.input-control:focus,
+.plain-input:focus {
+    border: none;
+    outline: none;
+}
+
+.add-drug {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: calc(100% - 32PX);
+    height: 42PX;
+    margin: 0 16PX;
+    border: 0;
+    background: #edfff5;
+    color: $primary;
+    font: 16PX/42PX 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    cursor: pointer;
+}
+
+.add-drug span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18PX;
+    height: 18PX;
+    margin-right: 12PX;
+    border-radius: 50%;
     background: $primary;
     color: #fff;
+    font-size: 14PX;
+    line-height: 1;
+}
+
+.dialog-footer {
+    display: flex;
+    flex: 0 0 64PX;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 64PX;
+    gap: 12PX;
+    background: #fff;
+}
+
+.primary-button,
+.secondary-button {
+    box-sizing: border-box;
+    width: 110PX;
+    height: 34PX;
+    border-radius: 22PX;
+    font: 14PX/32PX 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    cursor: pointer;
+}
+
+.primary-button {
+    border: 1PX solid $primary;
+    background: $primary;
+    color: #fff;
+}
+
+.secondary-button {
+    border: 1PX solid #e4e7ed;
+    background: #fff;
+    color: $text-muted;
+}
+
+.close-button:hover,
+.delete-drug:hover,
+.plain-input:hover {
+    background: #f7f9fc;
+}
+
+.primary-button:hover {
+    background: #00a94d;
+}
+
+.secondary-button:hover {
     border-color: $primary;
-
-    &:hover {
-      background: #33c98a;
-      border-color: #33c98a;
-    }
-  }
+    color: $primary;
 }
 
-// 过渡动画
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s;
-}
-.fade-enter,
-.fade-leave-to {
-  opacity: 0;
+.dialog-body::-webkit-scrollbar {
+    width: 6PX;
 }
 
-.slide-up-enter-active {
-  transition: all 0.25s ease-out;
+.dialog-body::-webkit-scrollbar-thumb {
+    border-radius: 3PX;
+    background: #d9dde5;
 }
-.slide-up-leave-active {
-  transition: all 0.2s ease-in;
+
+.plan-modal-fade-enter-active,
+.plan-modal-fade-leave-active {
+    transition: opacity 0.2s ease;
 }
-.slide-up-enter,
-.slide-up-leave-to {
-  opacity: 0;
-  transform: translateY(20PX);
+
+.plan-modal-fade-enter,
+.plan-modal-fade-leave-to {
+    opacity: 0;
 }
 </style>
