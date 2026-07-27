@@ -2,6 +2,7 @@ import Vue from 'vue'
 import Router from 'vue-router'
 
 import Layout from '@/Layout'
+import planReview from '@/views/planReview/index.vue'
 
 Vue.use(Router)
 
@@ -14,6 +15,16 @@ export const baseRoutes = [
     meta: {
       title: '登录'
     }
+  },
+  {
+    path: '/planReview',
+    name: 'planReview',
+    component: planReview,
+    meta: {
+      title: '方案审核',
+      requireAuth: false,
+      noRequirewx: true,
+    },
   },
   {
     path: '/404',

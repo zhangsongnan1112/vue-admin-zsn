@@ -229,7 +229,7 @@ export default {
 <style lang="scss" scoped src="./index.scss"></style>
 <style lang="scss" scoped>
   $mainColor:#0464CB;
-  .el-table /deep/ .el-table__body-wrapper tbody{
+  .el-table::v-deep .el-table__body-wrapper tbody{
       td {
           border-bottom: none!important;
       }
@@ -241,7 +241,7 @@ export default {
   .el-select {
     margin-right: 30px!important;
   }
-  .el-select /deep/ .el-input.is-focus .el-input__inner {
+  .el-select::v-deep .el-input.is-focus .el-input__inner {
     border-color: $mainColor!important;
   }
   .el-button--primary {
@@ -253,7 +253,7 @@ export default {
     margin-top:30px;
     margin-bottom: 60px;
   }
-  .el-pagination /deep/ {
+  .el-pagination::v-deep {
       .el-pager {
         li {
           background-color: #fff;
@@ -274,7 +274,7 @@ export default {
         color:   $mainColor!important;
       }
   }
-  .table-list /deep/{
+  .table-list::v-deep {
     .el-table__body tr:hover>td {
       background-color: #E3E8EE;
       color:#0464CB ;

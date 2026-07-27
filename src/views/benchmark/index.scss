@@ -61,7 +61,7 @@
     
 }
 // 环境对标 一级表头样式
-.table-list1  /deep/  thead  tr:first-of-type th:first-of-type:before {
+.table-list1::v-deep  thead  tr:first-of-type th:first-of-type:before {
     content: '指标';
     text-align: center;
     position: absolute;
@@ -70,7 +70,7 @@
     left:100px;
   }
 
-.table-list1  /deep/ thead tr:first-of-type th:first-of-type:after {
+.table-list1::v-deep thead tr:first-of-type th:first-of-type:after {
     content: '区域';
     text-align: center;
     position: absolute;
@@ -79,7 +79,7 @@
     left: 10px;
   }
 
-.table-list1  /deep/ thead::after{
+.table-list1::v-deep thead::after{
    content: '';
     position: absolute;
     top: 44px;
@@ -97,7 +97,7 @@
     -webkit-transform-origin: top left;
 }
 
-.table-list2  /deep/  thead.is-group  tr:first-of-type th:first-of-type:before {
+.table-list2::v-deep  thead.is-group  tr:first-of-type th:first-of-type:before {
     content: '指标';
     text-align: center;
     position: absolute;
@@ -106,7 +106,7 @@
     left: 20px;
 }
 
-.table-list2  /deep/ thead.is-group tr:first-of-type th:first-of-type:after {
+.table-list2::v-deep thead.is-group tr:first-of-type th:first-of-type:after {
     content: '区域';
     text-align: center;
     position: absolute;
@@ -118,7 +118,7 @@
 
 
   // checkbox 样式
-.table-list /deep/  .header-checkbox{
+.table-list::v-deep  .header-checkbox{
     display: inline-block;
     width:18px;
     height: 18px;
@@ -132,7 +132,7 @@
     border-radius: 4px;
 
 }
-.table-list /deep/ .header-checkbox.checkbox-active{
+.table-list::v-deep .header-checkbox.checkbox-active{
     background: url('~@/assets/imgs/checked.png') no-repeat;
 }
 

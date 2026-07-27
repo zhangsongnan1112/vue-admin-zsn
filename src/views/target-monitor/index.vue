@@ -7,9 +7,8 @@
 </template>
 
 <script>
-import { ref, reactive } from '@vue/composition-api'
+import { ref } from '@vue/composition-api'
 export default {
-  name:'target-monitor',
   setup(props, ctx) {
     const arrList = ref([])
     arrList.value = [1]

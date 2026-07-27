@@ -48,7 +48,7 @@ export default {
     color:#f2f2f2;
     padding-top: 30px;
   }
-  .db-wrap /deep/ .table-list .el-table__body{
+  .db-wrap::v-deep .table-list .el-table__body{
     width: 100% !important;
   }
   .benchamark-tab {
