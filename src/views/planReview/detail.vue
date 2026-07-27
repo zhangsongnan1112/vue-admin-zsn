@@ -1,6 +1,7 @@
 <template>
+    <div class="plan-detail-root">
     <transition name="plan-modal-fade">
-        <div v-if="visible" class="plan-detail-mask" role="dialog" aria-modal="true" aria-label="诊疗方案详情">
+        <div v-if="visible && !showAddMedication" class="plan-detail-mask" role="dialog" aria-modal="true" aria-label="诊疗方案详情">
             <section class="plan-detail-dialog">
                 <header class="dialog-header">
                     <h2>诊疗方案详情</h2>
@@ -100,7 +101,7 @@
                             <div class="drug-grid">
                                 <label>
                                     <span>用药方法：</span>
-                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'method')">
+                                    <div class="custom-select" :class="{ open: isDropdownOpen(index, 'method') }" @click.stop="toggleDropdown(index, 'method')">
                                         <span class="custom-select-text">{{ drug.method || '请选择' }}</span>
                                         <i class="custom-select-arrow"></i>
                                         <div v-show="isDropdownOpen(index, 'method')" class="custom-select-dropdown">
@@ -119,7 +120,7 @@
                                 </label>
                                 <label>
                                     <span>药品单位：</span>
-                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'unit')">
+                                    <div class="custom-select" :class="{ open: isDropdownOpen(index, 'unit') }" @click.stop="toggleDropdown(index, 'unit')">
                                         <span class="custom-select-text">{{ drug.unit || '请选择' }}</span>
                                         <i class="custom-select-arrow"></i>
                                         <div v-show="isDropdownOpen(index, 'unit')" class="custom-select-dropdown">
@@ -134,7 +135,7 @@
                                 </label>
                                 <label>
                                     <span>用药频率：</span>
-                                    <div class="custom-select" @click.stop="toggleDropdown(index, 'frequency')">
+                                    <div class="custom-select" :class="{ open: isDropdownOpen(index, 'frequency') }" @click.stop="toggleDropdown(index, 'frequency')">
                                         <span class="custom-select-text">{{ drug.frequency || '请选择' }}</span>
                                         <i class="custom-select-arrow"></i>
                                         <div v-show="isDropdownOpen(index, 'frequency')" class="custom-select-dropdown">
@@ -185,11 +186,17 @@
             </section>
         </div>
     </transition>
+
+    <AddMedication :show.sync="showAddMedication" @confirm="onMedicationConfirm" />
+    </div>
 </template>
 
 <script>
+import AddMedication from './addMedication.vue'
+
 export default {
     name: 'PlanReviewDetailPc',
+    components: { AddMedication },
     model: {
         prop: 'show',
         event: 'change',
@@ -208,6 +215,7 @@ export default {
         return {
             form: this.createForm(this.data),
             openDropdown: null,
+            showAddMedication: false,
             methodOptions: ['口服', '外用', '静脉注射', '肌肉注射', '吸入', '含服'],
             unitOptions: ['片', '粒', '克', '毫克', '支', '盒', '袋', '瓶', '毫升'],
             frequencyOptions: ['1次/天', '2次/天', '3次/天', '隔日一次', '必要时', '睡前'],
@@ -324,15 +332,20 @@ export default {
             }
         },
         addDrug() {
-            this.form.drugs.push({
-                id: Date.now(),
-                prescription: false,
-                name: '',
-                specification: '',
-                method: '',
-                dosage: '',
-                unit: '',
-                frequency: '',
+            this.showAddMedication = true
+        },
+        onMedicationConfirm(selectedDrugs) {
+            selectedDrugs.forEach((drug, index) => {
+                this.form.drugs.push({
+                    id: Date.now() + index,
+                    prescription: true,
+                    name: drug.name,
+                    specification: drug.spec,
+                    method: '',
+                    dosage: '',
+                    unit: '',
+                    frequency: '',
+                })
             })
         },
         removeDrug(index) {
@@ -677,13 +690,15 @@ dd {
     position: absolute;
     right: 10PX;
     top: 50%;
-    width: 0;
-    height: 0;
-    border-left: 5PX solid transparent;
-    border-right: 5PX solid transparent;
-    border-top: 6PX solid #999;
-    transform: translateY(-50%);
-    transition: transform 0.2s;
+    width: 10PX;
+    height: 6PX;
+    margin-top: -3PX;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat;
+    transition: transform 0.2s ease;
+}
+
+.custom-select.open .custom-select-arrow {
+    transform: rotate(180deg);
 }
 
 .custom-select-dropdown {
@@ -698,6 +713,23 @@ dd {
     background: #fff;
     border-radius: 6PX;
     box-shadow: 0 4PX 16PX rgba(0, 0, 0, 0.12);
+
+    &::-webkit-scrollbar {
+        width: 4PX;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 2PX;
+        background: #d9d9d9;
+
+        &:hover {
+            background: #bfbfbf;
+        }
+    }
 }
 
 .custom-select-option {
@@ -811,9 +843,17 @@ dd {
     width: 6PX;
 }
 
+.dialog-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 .dialog-body::-webkit-scrollbar-thumb {
     border-radius: 3PX;
-    background: #d9dde5;
+    background: #d9d9d9;
+
+    &:hover {
+        background: #bfbfbf;
+    }
 }
 
 .plan-modal-fade-enter-active,
